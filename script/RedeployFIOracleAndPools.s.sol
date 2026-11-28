@@ -94,7 +94,7 @@ contract RedeployFIOracleAndPools is DclexStockList {
             stockAddrs[i] = factory.stocks(stocks[i].symbol);
             require(stockAddrs[i] != address(0), string.concat("stock not found: ", stocks[i].symbol));
         }
-        address[] memory unlisted = _unlistedDclexStocks(router, stockAddrs);
+        address[] memory unlisted = _unlistedDclexStocks(factory, router, stockAddrs);
 
         // Phase 3a (admin): deregister, repoint the router's oracle pin, then
         // create and register the new pools. Registering first reverts
@@ -135,19 +135,21 @@ contract RedeployFIOracleAndPools is DclexStockList {
     }
 
     function _unlistedDclexStocks(
+        Factory factory,
         DclexRouter router,
         address[] memory listed
     ) internal view returns (address[] memory unlisted) {
-        address[] memory registered = router.allStockTokens();
-        unlisted = new address[](registered.length);
+        uint256 count = factory.getStocksCount();
+        unlisted = new address[](count);
         uint256 n;
-        for (uint256 i = 0; i < registered.length; i++) {
-            if (router.getPoolType(registered[i]) != DclexRouter.PoolType.DCLEX) continue;
+        for (uint256 i = 0; i < count; i++) {
+            address stock = factory.stocks(factory.symbols(i));
+            if (router.getPoolType(stock) == DclexRouter.PoolType.V3) continue;
             bool isListed;
             for (uint256 j = 0; j < listed.length; j++) {
-                if (listed[j] == registered[i]) isListed = true;
+                if (listed[j] == stock) isListed = true;
             }
-            if (!isListed) unlisted[n++] = registered[i];
+            if (!isListed) unlisted[n++] = stock;
         }
         assembly {
             mstore(unlisted, n)
