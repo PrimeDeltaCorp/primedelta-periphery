@@ -5,8 +5,9 @@ import {Script} from "forge-std/Script.sol";
 import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 
 /// @notice Canonical 44-stock table + FIOracle price-signing helper shared
-/// by RedeployFIOracleAndPools (deploy) and PrintInitCalldata (seed calldata)
-/// so the symbol/feedId order stays in lockstep across the two steps.
+/// by RedeployFIOracleAndPools (deploy) and TopUpLiquidity. PrintInitCalldata
+/// keeps its own copy of the same list, in the same order; the pools it
+/// seeds are matched to symbols by position, so keep the two lists in step.
 abstract contract DclexStockList is Script {
     struct StockInfo {
         string symbol;
