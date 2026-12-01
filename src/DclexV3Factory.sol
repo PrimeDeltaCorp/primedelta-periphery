@@ -6,7 +6,7 @@ import {UniswapV3Factory} from "@uniswap/v3-core/contracts/UniswapV3Factory.sol"
 /// @title DclexV3Factory
 /// @notice Restricts pool creation to factory owner only.
 /// Uses V3Factory's native owner pattern (not OZ Ownable).
-/// All other V3Factory functions remain publicly accessible.
+/// setOwner is owner-only too; this V3 fork has no fee setters.
 contract DclexV3Factory is UniswapV3Factory {
     /// @notice Override createPool to restrict to owner only
     function createPool(

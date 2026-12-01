@@ -198,16 +198,16 @@ contract DclexRouter is Ownable2Step, ReentrancyGuard, IDclexSwapCallback, IUnis
         revert DclexRouter__RenounceDisabled();
     }
 
-    /// @dev Ownable2Step accepts address(0) to cancel a pending transfer,
-    ///      which would silently drop the zero-address guard plain Ownable
-    ///      enforced. Keep rejecting it.
+    /// @dev A zero pending owner can never accept, so rejecting address(0)
+    ///      guards nothing; it only removes Ownable2Step's cancel path. To
+    ///      cancel a pending transfer, call transferOwnership(owner()).
     function transferOwnership(address newOwner) public override onlyOwner {
         if (newOwner == address(0)) revert DclexRouter__ZeroAddress();
         super.transferOwnership(newOwner);
     }
 
     /// @notice Repoint the expected DCLEX oracle after an FIOracle redeploy.
-    ///         Deregister every DCLEX pool first, then repoint, then re-register.
+    ///         Deregister every DCLEX pool first, then repoint, then register the new pools.
     ///         Full procedure: DEPLOYMENT_GUIDE.md, "Redeploying the FIOracle".
     function setDclexOracle(address newOracle) external onlyOwner {
         if (newOracle == address(0)) revert DclexRouter__ZeroAddress();
@@ -721,8 +721,7 @@ contract DclexRouter is Ownable2Step, ReentrancyGuard, IDclexSwapCallback, IUnis
 
         // Build the callback context. payWithSwapExactOutput=true tells the
         // DCLEX callback that it needs to PRODUCE the input rather than just
-        // pulling it (because the input isn't stablecoin, or even if it is stablecoin the
-        // existing callback handles that case).
+        // pulling it (because the input isn't stablecoin).
         bytes memory callbackData = abi.encode(
             DclexSwapCallbackData({
                 payer: payer,
@@ -740,7 +739,7 @@ contract DclexRouter is Ownable2Step, ReentrancyGuard, IDclexSwapCallback, IUnis
         address previous = _expectedDclexCallbackPool;
         _expectedDclexCallbackPool = address(pool);
         pool.swapExactOutput{value: msg.value}(
-            true,                       // isBuy = true (we provide stablecoin, get stock)
+            true,                       // stablecoinInput = true (we provide stablecoin, get stock)
             exactOutputAmount,
             payer,                      // user receives the stock directly
             callbackData,
@@ -1140,10 +1139,6 @@ contract DclexRouter is Ownable2Step, ReentrancyGuard, IDclexSwapCallback, IUnis
         );
         if (tokenOut < tokenAmount) revert DclexRouter__NoLiquidity();
     }
-
-    // ============ Cross-Pool ExactOutput Helper ============
-
-
 
     // ============ Internal Helpers ============
 

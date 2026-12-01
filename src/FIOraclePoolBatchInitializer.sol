@@ -8,13 +8,15 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 /// @title FIOraclePoolBatchInitializer
 /// @notice Seeds N DclexPools with two-sided liquidity in a single tx
 ///         using FIOracle-signed price data. All inits run under one
-///         block.timestamp so the pool's `maxPriceStaleness` check
-///         passes regardless of how long the broadcast queue is.
+///         block.timestamp, but the tx must still land within the pool's
+///         `getMaxPriceStaleness()` (60 s) of the signed publishTime.
 ///
 ///         Caller must beforehand:
 ///         - mint a DID for this contract (Stock/Stablecoin transfers
 ///           require it),
 ///         - grant DEFAULT_ADMIN_ROLE on Factory (for forceMintStocks),
+///         - give this contract INITIALIZER_ROLE on every pool
+///           (`DclexPool.initialize` is `onlyRole(INITIALIZER_ROLE)`),
 ///         - transfer enough dUSD here to cover all pools (this contract
 ///           does not mint dUSD itself; mint to it via
 ///           `Factory.forceMintStablecoin` or a transferFrom).
@@ -81,9 +83,9 @@ contract FIOraclePoolBatchInitializer {
 
     /// @notice Drop this helper's Factory DEFAULT_ADMIN_ROLE, for the abort path
     ///         where initializeAll never completed.
-    /// @dev Restricted to `authorizedCaller` for the same reason as the sibling
-    ///      helper: the grant and its use are separate transactions, and a
-    ///      permissionless entry point is a repeatable deploy-griefing vector.
+    /// @dev Restricted to `authorizedCaller`: the grant and its use are
+    ///      separate transactions, and a permissionless entry point is a
+    ///      repeatable deploy-griefing vector.
     function renounceFactoryAdmin(Factory factory) public {
         if (msg.sender != authorizedCaller) revert FIOraclePoolBatchInitializer__Unauthorized();
         if (factory.hasRole(DEFAULT_ADMIN_ROLE, address(this))) {
