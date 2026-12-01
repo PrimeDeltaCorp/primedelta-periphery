@@ -131,7 +131,7 @@ contract RedeployFIOracleAndPools is DclexStockList {
 
         console.log("New FIOracle:", address(fiOracle));
         console.log("BatchInitializer:", address(batchInit));
-        console.log("Deploy done. Run SeedDclexPoolsBatch.s.sol to seed + hand off FIOracle.");
+        console.log("Deploy done. Next: seed with PrintInitCalldata.s.sol + cast send, then run FinalizeFIOracleRedeploy.s.sol (revokes the batch initializer's Factory admin role, hands off FIOracle).");
     }
 
     function _unlistedDclexStocks(
