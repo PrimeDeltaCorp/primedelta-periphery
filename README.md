@@ -5,12 +5,13 @@ You can install primedelta-periphery in your project using forge:
 ```
 forge install PrimeDeltaCorp/primedelta-periphery
 ```
+Its `blockchain`, `v3-core` and `v3-periphery` submodules (https://github.com/PrimeDeltaCorp/blockchain, https://github.com/PrimeDeltaCorp/v3-core, https://github.com/PrimeDeltaCorp/v3-periphery) are private, so `forge install` needs read access to the PrimeDeltaCorp GitHub organization.
 
-The main contract of interest in this repository is DclexRouter. It swaps registered tokens (DCLEX pool stocks or Uniswap V3 pool tokens) against dUSD, or one registered token for another through dUSD, in both "exact input" and "exact output" variants. It does not wrap native DEL; that is the frontend's job.
+The main contract of interest in this repository is DclexRouter. It swaps registered tokens (DCLEX pool stocks or Uniswap V3 pool tokens) against dUSD, or one registered token for another through dUSD, in both "exact input" and "exact output" variants. It takes no native DEL: wrap it into WDEL first (`WDEL.deposit`), then swap WDEL like any other registered V3 token.
 
 DCLEX pools read prices from FIOracle. Pass signed FIOracle updates as `priceUpdateData` (one per DCLEX stock the swap touches) and send the oracle fee as `msg.value`; the router refunds any excess. The router pulls the input token from `msg.sender`, so approve it first:
 ```solidity
-uint256 fee = IPriceOracle(dclexRouter.dclexOracle()).getUpdateFee(priceUpdateData);
+uint256 fee = dclexRouter.stockTokenToPool(address(aaplStock)).oracle().getUpdateFee(priceUpdateData);
 
 // Buy 1 AAPL stock token with dUSD, paying at most 300 dUSD
 dusd.approve(address(dclexRouter), 300e6);
