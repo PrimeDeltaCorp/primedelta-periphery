@@ -25,12 +25,12 @@ import {PoolAddress} from "@uniswap/v3-periphery/contracts/libraries/PoolAddress
 ///   factory (covers the case where a NEW V3 factory was deployed and this
 ///   literal must be re-extracted + re-pinned).
 contract PoolInitCodeHashTest is Test {
-    /// @dev The hash is PER-FACTORY. Probed on-chain 2026-07-27 by CREATE2-deriving
-    /// the WDEL/dUSD/3000 pool from a candidate hash and comparing it against what
-    /// `Factory.getPool` returns:
+    /// @dev The hash is PER-FACTORY. Probed on-chain 2026-07-27 (dev 2026-12-01) by
+    /// CREATE2-deriving the WDEL/dUSD/3000 pool from a candidate hash and comparing it
+    /// against what `Factory.getPool` returns:
     ///
-    ///   dev      factory 0x778e8Cad0A010E5E40fE30E0e14e1E11Ee0b74c2 -> 0x717e89ac…
-    ///   mainnet  factory 0x3FfFBb81bE72ABFEC5754501BCe441088CBE3e33 -> 0x717e89ac…
+    ///   dev      factory 0x120d127e6419eda46A551D601966c43070f6E05F -> 0x717e89ac… (current; 0x778e8Cad… same hash, superseded)
+    ///   mainnet  factory 0x3FfFBb81bE72ABFEC5754501BCe441088CBE3e33 -> 0x717e89ac… (gone since the mainnet re-genesis)
     ///   testnet  factory 0x28Fe900fc0Cc1749B132dCE753d5cB5bcA8cF678 -> 0xd1e22371…
     ///   retired dev factory 0x948B3c65… matches neither (a third lineage).
     ///
