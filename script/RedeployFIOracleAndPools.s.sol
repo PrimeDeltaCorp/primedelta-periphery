@@ -20,8 +20,9 @@ import {DclexStockList} from "./DclexStockList.sol";
 /// full broadcast takes ~30 min on Besu, so a publishTime signed at the
 /// start would be stale by the time initializeAll mines. This script only
 /// deploys + wires + funds the batch initializer and writes the addresses
-/// to `out/redeploy-fioracle-pools.json`; SeedDclexPoolsBatch.s.sol then
-/// signs a fresh price and seeds all 44 pools in one quick tx.
+/// to `out/redeploy-fioracle-pools.json`; PrintInitCalldata.s.sol then
+/// signs a fresh price and prints the `initializeAll` calldata, sent with
+/// `cast send` in one quick tx, and FinalizeFIOracleRedeploy.s.sol finishes.
 ///
 /// Required env: DEPLOYER_PRIVATE_KEY, ADMIN_PRIVATE_KEY, MASTER_ADMIN_PRIVATE_KEY,
 /// DCLEX_ROUTER, DCLEX_POOL_DEPLOYER, DCLEX_FACTORY, DCLEX_DID, DCLEX_ADMIN, POOL_FEE_RECIPIENT.
