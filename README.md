@@ -65,6 +65,6 @@ forge test
 ## License
 DCLEX periphery is licensed under the Business Source License 1.1 (`BUSL-1.1`), see `licenses/BUSL_LICENSE`.
 
-These files are licensed under `GPL-2.0-or-later`, see `licenses/GPL_LICENSE`: `src/DclexPositionManager.sol` and `src/DclexV3Factory.sol`, which extend Uniswap V3 contracts, and `script/LogPoolInitCodeHash.s.sol`, `script/VerifyPoolInitCodeHashLive.s.sol`, `test/PoolInitCodeHash.t.sol` and `test/StorageLayoutGuard.t.sol`, which were GPL from the start. The `SPDX-License-Identifier` line in each file is authoritative.
+Files that extend or deploy Uniswap V3 contracts are licensed under `GPL-2.0-or-later`, see `licenses/GPL_LICENSE`: `src/DclexPositionManager.sol`, `src/DclexV3Factory.sol` and the scripts and tests that deploy Uniswap V3 contracts or these two. A few scripts and tests were GPL from the start. The `SPDX-License-Identifier` line in each file is authoritative.
 
 Earlier versions were published under the MIT license, see `licenses/MIT_LICENSE`.
