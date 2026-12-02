@@ -3,7 +3,8 @@ pragma solidity ^0.8.26;
 
 import {Test, Vm} from "forge-std/Test.sol";
 import {DclexPositionManager} from "../src/DclexPositionManager.sol";
-import {IDID} from "dclex-blockchain/contracts/interfaces/IDID.sol";
+import {IFactory} from "dclex-blockchain/contracts/interfaces/IFactory.sol";
+import {Factory} from "dclex-blockchain/contracts/dclex/Factory.sol";
 import {DigitalIdentity} from "dclex-blockchain/contracts/dclex/DigitalIdentity.sol";
 import {DeployDclex} from "dclex-protocol/script/DeployDclex.s.sol";
 import {IERC721Errors} from "@openzeppelin/contracts/interfaces/draft-IERC6093.sol";
@@ -15,8 +16,8 @@ contract DclexPositionManagerHarness is DclexPositionManager {
         address factory,
         address weth,
         address descriptor,
-        IDID _did
-    ) DclexPositionManager(factory, weth, descriptor, _did) {}
+        IFactory _dclexFactory
+    ) DclexPositionManager(factory, weth, descriptor, _dclexFactory) {}
 
     function harness_mint(address to, uint256 tokenId) external {
         _mint(to, tokenId);
@@ -36,7 +37,9 @@ contract DclexPositionManagerTest is Test {
     address constant MASTER_ADMIN = 0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC;
 
     DclexPositionManagerHarness private npm;
+    Factory private dclexFactory;
     DigitalIdentity private did;
+    address private signatureUtils;
     address private verifiedA;
     address private verifiedB;
     address private verifiedC;
@@ -45,13 +48,15 @@ contract DclexPositionManagerTest is Test {
     function setUp() public {
         DeployDclex deployer = new DeployDclex();
         DeployDclex.DclexContracts memory c = deployer.run(ADMIN, MASTER_ADMIN);
+        dclexFactory = c.stocksFactory;
         did = c.digitalIdentity;
+        signatureUtils = address(c.signatureUtils);
 
         npm = new DclexPositionManagerHarness(
             makeAddr("v3Factory"),
             makeAddr("weth"),
             makeAddr("descriptor"),
-            IDID(address(did))
+            dclexFactory
         );
 
         verifiedA = makeAddr("verifiedA");
@@ -90,6 +95,54 @@ contract DclexPositionManagerTest is Test {
             DclexPositionManager.DclexPositionManager__TransferNotAllowed.selector
         );
         npm.harness_transfer(verifiedA, notVerified, 1);
+    }
+
+    function _replaceDID() private returns (DigitalIdentity newDid) {
+        newDid = new DigitalIdentity("New DID", "NDID", signatureUtils);
+        vm.prank(ADMIN);
+        dclexFactory.setDID(address(newDid));
+    }
+
+    function testDidFollowsFactoryAfterSetDID() public {
+        assertEq(address(npm.did()), address(did));
+        DigitalIdentity newDid = _replaceDID();
+        assertEq(address(npm.did()), address(newDid));
+    }
+
+    function testMintToHolderOfReplacedDIDRevertsAfterSetDID() public {
+        _replaceDID();
+        vm.expectRevert(
+            DclexPositionManager.DclexPositionManager__TransferNotAllowed.selector
+        );
+        npm.harness_mint(verifiedA, 1);
+    }
+
+    function testMintToHolderOfNewDIDSucceedsAfterSetDID() public {
+        DigitalIdentity newDid = _replaceDID();
+        newDid.mintAdmin(notVerified, 0, bytes32(0));
+        npm.harness_mint(notVerified, 1);
+        assertEq(npm.ownerOf(1), notVerified);
+    }
+
+    function testTransferToHolderOfReplacedDIDRevertsAfterSetDID() public {
+        npm.harness_mint(verifiedA, 1);
+        DigitalIdentity newDid = _replaceDID();
+        newDid.mintAdmin(verifiedA, 0, bytes32(0));
+        vm.prank(verifiedA);
+        vm.expectRevert(
+            DclexPositionManager.DclexPositionManager__TransferNotAllowed.selector
+        );
+        npm.transferFrom(verifiedA, verifiedB, 1);
+    }
+
+    function testTransferToHolderOfNewDIDSucceedsAfterSetDID() public {
+        npm.harness_mint(verifiedA, 1);
+        DigitalIdentity newDid = _replaceDID();
+        newDid.mintAdmin(verifiedA, 0, bytes32(0));
+        newDid.mintAdmin(notVerified, 0, bytes32(0));
+        vm.prank(verifiedA);
+        npm.transferFrom(verifiedA, notVerified, 1);
+        assertEq(npm.ownerOf(1), notVerified);
     }
 
     function testBurnSkipsDIDCheck() public {

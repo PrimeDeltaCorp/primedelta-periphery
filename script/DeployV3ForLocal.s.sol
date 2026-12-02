@@ -10,12 +10,12 @@ import {WDEL} from "../src/WDEL.sol";
 import {DclexV3Factory} from "../src/DclexV3Factory.sol";
 import {DclexPositionManager} from "../src/DclexPositionManager.sol";
 import {DclexNFTDescriptor} from "../src/DclexNFTDescriptor.sol";
-import {IDID} from "dclex-blockchain/contracts/interfaces/IDID.sol";
+import {IFactory} from "dclex-blockchain/contracts/interfaces/IFactory.sol";
 
 /// @title DeployV3ForLocal
 /// @notice Deploys full V3 infrastructure with admin-only pool creation and DID-gated positions
 contract DeployV3ForLocal is Script {
-    function run(address didAddress)
+    function run(address dclexFactory)
         external
         returns (
             address weth,
@@ -29,6 +29,8 @@ contract DeployV3ForLocal is Script {
             PoolAddress.POOL_INIT_CODE_HASH == keccak256(type(UniswapV3Pool).creationCode),
             "POOL_INIT_CODE_HASH stale vs UniswapV3Pool.creationCode for current compile settings"
         );
+
+        require(address(IFactory(dclexFactory).getDID()) != address(0), "dclex Factory has no DID");
 
         vm.startBroadcast();
 
@@ -52,7 +54,7 @@ contract DeployV3ForLocal is Script {
         console.log("DclexNFTDescriptor deployed at:", address(descriptor));
 
         DclexPositionManager positionManager = new DclexPositionManager(
-            v3Factory, weth, address(descriptor), IDID(didAddress)
+            v3Factory, weth, address(descriptor), IFactory(dclexFactory)
         );
         v3PositionManager = address(positionManager);
         console.log("DclexPositionManager deployed at:", v3PositionManager);
