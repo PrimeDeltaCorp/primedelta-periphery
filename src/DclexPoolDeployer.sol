@@ -19,16 +19,23 @@ contract DclexPoolDeployer is Security, IPoolDeployer {
     address public feeRecipient;
     address public initializer;
 
+    event PoolConfigSet(
+        address indexed poolAdmin,
+        address indexed feeRecipient,
+        address indexed initializer
+    );
+
+    error DclexPoolDeployer__ZeroAddress();
+
     constructor(
         DclexRouter _router,
         address _poolAdmin,
         address _feeRecipient,
         address _initializer
     ) {
+        if (address(_router) == address(0)) revert DclexPoolDeployer__ZeroAddress();
         router = _router;
-        poolAdmin = _poolAdmin;
-        feeRecipient = _feeRecipient;
-        initializer = _initializer;
+        _setPoolConfig(_poolAdmin, _feeRecipient, _initializer);
     }
 
     function setPoolConfig(
@@ -36,9 +43,7 @@ contract DclexPoolDeployer is Security, IPoolDeployer {
         address _feeRecipient,
         address _initializer
     ) external onlyRole(DEFAULT_ADMIN_ROLE) {
-        poolAdmin = _poolAdmin;
-        feeRecipient = _feeRecipient;
-        initializer = _initializer;
+        _setPoolConfig(_poolAdmin, _feeRecipient, _initializer);
     }
 
     function deployPool(
@@ -72,5 +77,19 @@ contract DclexPoolDeployer is Security, IPoolDeployer {
         );
         IStock(stock).DID().mintAdmin(pool, DID_NOT_PRO, bytes32(0));
         router.registerDclexPool(stock, pool);
+    }
+
+    function _setPoolConfig(
+        address _poolAdmin,
+        address _feeRecipient,
+        address _initializer
+    ) private {
+        if (_poolAdmin == address(0)) revert DclexPoolDeployer__ZeroAddress();
+        if (_feeRecipient == address(0)) revert DclexPoolDeployer__ZeroAddress();
+        if (_initializer == address(0)) revert DclexPoolDeployer__ZeroAddress();
+        poolAdmin = _poolAdmin;
+        feeRecipient = _feeRecipient;
+        initializer = _initializer;
+        emit PoolConfigSet(_poolAdmin, _feeRecipient, _initializer);
     }
 }
