@@ -26,8 +26,9 @@ contract WDEL is ERC20, IWETH9 {
         _mint(to, amount);
     }
 
-    /// @notice Wrap native DEL and approve spender in a single transaction
-    /// @param spender Address to approve for spending the wrapped tokens
+    /// @notice Wrap native DEL and give spender an unlimited allowance
+    ///         (type(uint256).max) that overwrites any earlier allowance
+    /// @param spender Address that may then spend all of the caller's WDEL
     function depositAndApprove(address spender) public payable {
         _mint(msg.sender, msg.value);
         _approve(msg.sender, spender, type(uint256).max);

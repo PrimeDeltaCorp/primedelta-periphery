@@ -4,33 +4,31 @@ pragma solidity ^0.8.12;
 import "forge-std/Test.sol";
 import {PoolAddress} from "@uniswap/v3-periphery/contracts/libraries/PoolAddress.sol";
 
-/// @notice Pins PoolAddress.POOL_INIT_CODE_HASH to the canonical hash baked
-/// into the live UniswapV3Factory.
+/// @notice Pins PoolAddress.POOL_INIT_CODE_HASH to the hash of the pool that a
+/// full `forge build` of this repo compiles (solc 0.8.26, protocol fee fixed at
+/// 7|7), i.e. the pool a fresh factory deployed from this repo creates.
 ///
 /// Why this test exists (read before changing):
 /// - Quoter / SwapRouter / NPM derive pool addresses via CREATE2 using the
 ///   PoolAddress.POOL_INIT_CODE_HASH literal.
-/// - If the literal disagrees with whatever hash the live Factory ACTUALLY
-///   used when it created the pools, every quote/swap/mint silently reverts
-///   (the periphery contract calls a nonexistent address).
-/// - This test does NOT compare against `keccak256(type(UniswapV3Pool).creationCode)`
-///   from the local compile — that hash drifts every time lib/v3-core /
-///   foundry.toml settings / solc bumps. The local hash is irrelevant for an
-///   already-deployed Factory; what matters is the value the Factory was
-///   compiled with.
-/// - The "canonical" value is extracted ONCE from a live NPM bytecode (see
-///   PoolAddress.sol natspec for the extraction recipe) and pinned here.
-/// - Run `script/VerifyPoolInitCodeHashLive.s.sol --rpc-url <env>` BEFORE
-///   any V3 periphery deploy to confirm it still matches that chain's
-///   factory (covers the case where a NEW V3 factory was deployed and this
-///   literal must be re-extracted + re-pinned).
+/// - If the literal disagrees with the hash of the factory a periphery
+///   contract points at, every quote/swap/mint reverts (the periphery
+///   contract calls a nonexistent address).
+/// - The test compares two constants on purpose, so that changing the
+///   literal is a deliberate, reviewed edit. It does not compute
+///   `keccak256(type(UniswapV3Pool).creationCode)`: compiling the pool alone
+///   (e.g. `forge inspect`) picks the newest installed solc and gives a
+///   different hash.
+/// - The existing factories listed below were deployed with older hashes.
+///   Run `script/VerifyPoolInitCodeHashLive.s.sol --rpc-url <env>` before
+///   any V3 periphery deploy against an existing factory.
 contract PoolInitCodeHashTest is Test {
-    /// @dev The hash is PER-FACTORY. Probed on-chain 2026-07-27 by CREATE2-deriving
-    /// the WDEL/dUSD/3000 pool from a candidate hash and comparing it against what
-    /// `Factory.getPool` returns:
+    /// @dev The hash is PER-FACTORY. Probed on-chain 2026-07-27 (dev 2026-12-01) by
+    /// CREATE2-deriving the WDEL/dUSD/3000 pool from a candidate hash and comparing it
+    /// against what `Factory.getPool` returns:
     ///
-    ///   dev      factory 0x778e8Cad0A010E5E40fE30E0e14e1E11Ee0b74c2 -> 0x717e89ac…
-    ///   mainnet  factory 0x3FfFBb81bE72ABFEC5754501BCe441088CBE3e33 -> 0x717e89ac…
+    ///   dev      factory 0x120d127e6419eda46A551D601966c43070f6E05F -> 0x717e89ac… (current; 0x778e8Cad… same hash, superseded)
+    ///   mainnet  factory 0x3FfFBb81bE72ABFEC5754501BCe441088CBE3e33 -> 0x717e89ac… (gone since the mainnet re-genesis)
     ///   testnet  factory 0x28Fe900fc0Cc1749B132dCE753d5cB5bcA8cF678 -> 0xd1e22371…
     ///   retired dev factory 0x948B3c65… matches neither (a third lineage).
     ///
