@@ -135,6 +135,17 @@ contract DclexPositionManagerTest is Test {
         npm.transferFrom(verifiedA, verifiedB, 1);
     }
 
+    function testTransferFromHolderOfReplacedDIDRevertsAfterSetDID() public {
+        npm.harness_mint(verifiedA, 1);
+        DigitalIdentity newDid = _replaceDID();
+        newDid.mintAdmin(verifiedB, 0, bytes32(0));
+        vm.prank(verifiedA);
+        vm.expectRevert(
+            DclexPositionManager.DclexPositionManager__TransferNotAllowed.selector
+        );
+        npm.transferFrom(verifiedA, verifiedB, 1);
+    }
+
     function testTransferToHolderOfNewDIDSucceedsAfterSetDID() public {
         npm.harness_mint(verifiedA, 1);
         DigitalIdentity newDid = _replaceDID();
