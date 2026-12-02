@@ -14,18 +14,10 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 ///         Caller must beforehand:
 ///         - mint a DID for this contract (Stock/Stablecoin transfers
 ///           require it),
-///         - make sure `lpRecipient` holds a DID (`DclexPool.initialize`
-///           reverts with `InvalidDID` for an unverified recipient),
 ///         - grant DEFAULT_ADMIN_ROLE on Factory (for forceMintStocks),
-///         - give this contract INITIALIZER_ROLE on every pool
-///           (`DclexPool.initialize` is `onlyRole(INITIALIZER_ROLE)`),
 ///         - transfer enough dUSD here to cover all pools (this contract
 ///           does not mint dUSD itself; mint to it via
 ///           `Factory.forceMintStablecoin` or a transferFrom).
-///
-///         `msg.value` must cover `feePerPool * pools.length`: each pool's
-///         `initialize` is sent `feePerPool` for its oracle update, and the
-///         excess is refunded to the caller.
 contract FIOraclePoolBatchInitializer {
     /// @notice The only address allowed to call initializeAll — set to the
     /// admin who holds Factory admin during the deploy window, so the
