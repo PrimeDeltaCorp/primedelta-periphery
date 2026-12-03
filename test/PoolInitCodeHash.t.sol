@@ -16,9 +16,11 @@ import {UniswapV3Pool} from "@uniswap/v3-core/contracts/UniswapV3Pool.sol";
 ///   contract points at, every quote/swap/mint reverts (the periphery
 ///   contract calls a nonexistent address).
 /// - One test compares two constants, so that changing the literal is a
-///   deliberate, reviewed edit. The other compares the literal with
-///   `keccak256(type(UniswapV3Pool).creationCode)` of this build, which is
-///   reproducible because foundry.toml pins solc.
+///   deliberate, reviewed edit. The other compares
+///   `keccak256(type(UniswapV3Pool).creationCode)` of this build with
+///   FRESH_FACTORY_POOL, so a solc, v3-core or foundry.toml change fails CI
+///   until the hash a fresh factory would bake is updated. It does not read the
+///   literal, so pinning an existing factory's hash for one run still passes.
 /// - The existing factories listed below were deployed with older hashes.
 ///   Run `script/VerifyPoolInitCodeHashLive.s.sol --rpc-url <env>` before
 ///   any V3 periphery deploy against an existing factory.
@@ -43,8 +45,11 @@ contract PoolInitCodeHashTest is Test {
     bytes32 internal constant CANONICAL =
         0xee87defc1fe80dba21981f1815bd49928f3ed6138dedcf0fe0ad21aa7fe9d9bd;
 
-    function test_poolInitCodeHashMatchesTheCompiledPool() public pure {
-        assertEq(PoolAddress.POOL_INIT_CODE_HASH, keccak256(type(UniswapV3Pool).creationCode));
+    bytes32 internal constant FRESH_FACTORY_POOL =
+        0xee87defc1fe80dba21981f1815bd49928f3ed6138dedcf0fe0ad21aa7fe9d9bd;
+
+    function test_freshFactoryPoolHashMatchesTheCompiledPool() public pure {
+        assertEq(keccak256(type(UniswapV3Pool).creationCode), FRESH_FACTORY_POOL);
     }
 
     function test_poolInitCodeHashIsPinnedCanonical() public pure {
