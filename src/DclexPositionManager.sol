@@ -7,27 +7,34 @@ import {
 import {
     IDID
 } from "dclex-blockchain/contracts/interfaces/IDID.sol";
+import {
+    IFactory
+} from "dclex-blockchain/contracts/interfaces/IFactory.sol";
 
 /// @title DclexPositionManager
 /// @notice Extends NonfungiblePositionManager with DID gating: mints require
 ///         the recipient to hold a valid DID; transfers require both sides;
 ///         burns are exempt.
 contract DclexPositionManager is NonfungiblePositionManager {
-    IDID public immutable did;
+    IFactory public immutable dclexFactory;
 
     error DclexPositionManager__TransferNotAllowed();
     error DclexPositionManager__ZeroTokenDescriptor();
-    error DclexPositionManager__ZeroDID();
+    error DclexPositionManager__ZeroDclexFactory();
 
     constructor(
         address _factory,
         address _WETH9,
         address _tokenDescriptor,
-        IDID _did
+        IFactory _dclexFactory
     ) NonfungiblePositionManager(_factory, _WETH9, _tokenDescriptor) {
         if (_tokenDescriptor == address(0)) revert DclexPositionManager__ZeroTokenDescriptor();
-        if (address(_did) == address(0)) revert DclexPositionManager__ZeroDID();
-        did = _did;
+        if (address(_dclexFactory) == address(0)) revert DclexPositionManager__ZeroDclexFactory();
+        dclexFactory = _dclexFactory;
+    }
+
+    function did() public view returns (IDID) {
+        return dclexFactory.getDID();
     }
 
     // OZ 5.x exposes only `_update` as virtual on ERC721 — `_mint`/`_transfer`
@@ -41,9 +48,10 @@ contract DclexPositionManager is NonfungiblePositionManager {
         if (to == address(0)) {
             return from;
         }
+        IDID currentDID = did();
         bool allowed = from == address(0)
-            ? did.isValid(did.getId(to))
-            : did.verifyTransfer(from, to);
+            ? currentDID.isValid(currentDID.getId(to))
+            : currentDID.verifyTransfer(from, to);
         if (!allowed) {
             revert DclexPositionManager__TransferNotAllowed();
         }

@@ -11,7 +11,7 @@ import {WDEL} from "../src/WDEL.sol";
 import {DclexV3Factory} from "../src/DclexV3Factory.sol";
 import {DclexPositionManager} from "../src/DclexPositionManager.sol";
 import {DclexNFTDescriptor} from "../src/DclexNFTDescriptor.sol";
-import {IDID} from "dclex-blockchain/contracts/interfaces/IDID.sol";
+import {IFactory} from "dclex-blockchain/contracts/interfaces/IFactory.sol";
 
 /// @title DeployV3Production
 /// @notice Deploys V3 infrastructure + DclexRouter for production
@@ -29,8 +29,8 @@ contract DeployV3Production is Script {
     }
 
     /// @notice Deploy V3 infrastructure only (no DclexRouter — that's in DeployDclexRouterWithPools)
-    /// @param did DigitalIdentity contract address (for DclexPositionManager DID gating)
-    function run(address did) external returns (V3Contracts memory result) {
+    /// @param dclexFactory dclex Factory address (DclexPositionManager reads the DID from it)
+    function run(address dclexFactory) external returns (V3Contracts memory result) {
         require(
             PoolAddress.POOL_INIT_CODE_HASH == keccak256(type(UniswapV3Pool).creationCode),
             "POOL_INIT_CODE_HASH stale"
@@ -40,7 +40,11 @@ contract DeployV3Production is Script {
         address adminAddr = vm.addr(adminKey);
         string memory nftBaseURI = vm.envString("NFT_BASE_URI");
 
+        address did = address(IFactory(dclexFactory).getDID());
+        require(did != address(0), "dclex Factory has no DID");
+
         console.log("\n=== Deploying V3 Infrastructure ===");
+        console.log("dclex Factory:", dclexFactory);
         console.log("DID:", did);
         console.log("NFT_BASE_URI:", nftBaseURI);
 
@@ -70,7 +74,7 @@ contract DeployV3Production is Script {
             result.v3Factory,
             result.wdel,
             result.nftDescriptor,
-            IDID(did)
+            IFactory(dclexFactory)
         );
         result.positionManager = address(npm);
         console.log("DclexPositionManager:", result.positionManager);

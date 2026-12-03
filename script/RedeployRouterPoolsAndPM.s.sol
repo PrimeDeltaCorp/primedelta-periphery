@@ -4,7 +4,6 @@ pragma solidity ^0.8.26;
 import {Script, console} from "forge-std/Script.sol";
 import {Factory} from "dclex-blockchain/contracts/dclex/Factory.sol";
 import {DigitalIdentity} from "dclex-blockchain/contracts/dclex/DigitalIdentity.sol";
-import {IDID} from "dclex-blockchain/contracts/interfaces/IDID.sol";
 import {FIOracle} from "dclex-protocol/src/FIOracle.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {DclexRouter} from "src/DclexRouter.sol";
@@ -133,6 +132,7 @@ contract RedeployRouterPoolsAndPM is Script {
     function _loadEnv() internal view returns (EnvCfg memory cfg) {
         cfg.factory       = vm.envAddress("DCLEX_FACTORY");
         cfg.did           = vm.envAddress("DCLEX_DID");
+        require(address(Factory(cfg.factory).getDID()) == cfg.did, "DCLEX_DID != DCLEX_FACTORY.getDID()");
         cfg.dusd          = vm.envAddress("DCLEX_DUSD");
         cfg.admin         = vm.envAddress("DCLEX_ADMIN");
         cfg.poolFeeRecipient = vm.envAddress("POOL_FEE_RECIPIENT");
@@ -218,7 +218,7 @@ contract RedeployRouterPoolsAndPM is Script {
         ph.router = new DclexRouter(IERC20(cfg.dusd));
         console.log("DclexRouter:", address(ph.router));
 
-        ph.npm = new DclexPositionManager(cfg.v3Factory, cfg.wdel, cfg.descriptor, IDID(cfg.did));
+        ph.npm = new DclexPositionManager(cfg.v3Factory, cfg.wdel, cfg.descriptor, Factory(cfg.factory));
         console.log("DclexPositionManager:", address(ph.npm));
 
         ph.batchInit = new FIOraclePoolBatchInitializer(cfg.admin);
