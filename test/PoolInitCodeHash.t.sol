@@ -3,6 +3,7 @@ pragma solidity ^0.8.12;
 
 import "forge-std/Test.sol";
 import {PoolAddress} from "@uniswap/v3-periphery/contracts/libraries/PoolAddress.sol";
+import {UniswapV3Pool} from "@uniswap/v3-core/contracts/UniswapV3Pool.sol";
 
 /// @notice Pins PoolAddress.POOL_INIT_CODE_HASH to the hash of the pool that a
 /// full `forge build` of this repo compiles (solc 0.8.26, protocol fee fixed at
@@ -42,6 +43,10 @@ contract PoolInitCodeHashTest is Test {
     /// VerifyPoolInitCodeHashLive against the TARGET rpc is the deciding guard.
     bytes32 internal constant CANONICAL =
         0x6c575a9a7db007127bc49abbe264c440708ebe4248bc2932900ebf5868e77134;
+
+    function test_poolInitCodeHashMatchesTheCompiledPool() public pure {
+        assertEq(PoolAddress.POOL_INIT_CODE_HASH, keccak256(type(UniswapV3Pool).creationCode));
+    }
 
     function test_poolInitCodeHashIsPinnedCanonical() public pure {
         assertEq(
