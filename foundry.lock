@@ -32,7 +32,7 @@
   "lib/v3-periphery": {
     "branch": {
       "name": "0.8",
-      "rev": "7e2a5fbc64005b58b70932f4126d904de4c2476e"
+      "rev": "3198ff8d6f387d69ccfec305164116ba6dbcd4cb"
     }
   }
 }

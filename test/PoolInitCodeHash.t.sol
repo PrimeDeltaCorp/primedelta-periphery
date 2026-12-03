@@ -6,7 +6,7 @@ import {PoolAddress} from "@uniswap/v3-periphery/contracts/libraries/PoolAddress
 import {UniswapV3Pool} from "@uniswap/v3-core/contracts/UniswapV3Pool.sol";
 
 /// @notice Pins PoolAddress.POOL_INIT_CODE_HASH to the hash of the pool that a
-/// full `forge build` of this repo compiles (solc 0.8.26, protocol fee fixed at
+/// full `forge build` of this repo compiles (solc 0.8.39, protocol fee fixed at
 /// 7|7), i.e. the pool a fresh factory deployed from this repo creates.
 ///
 /// Why this test exists (read before changing):
@@ -15,11 +15,10 @@ import {UniswapV3Pool} from "@uniswap/v3-core/contracts/UniswapV3Pool.sol";
 /// - If the literal disagrees with the hash of the factory a periphery
 ///   contract points at, every quote/swap/mint reverts (the periphery
 ///   contract calls a nonexistent address).
-/// - The test compares two constants on purpose, so that changing the
-///   literal is a deliberate, reviewed edit. It does not compute
-///   `keccak256(type(UniswapV3Pool).creationCode)`: compiling the pool alone
-///   (e.g. `forge inspect`) picks the newest installed solc and gives a
-///   different hash.
+/// - One test compares two constants, so that changing the literal is a
+///   deliberate, reviewed edit. The other compares the literal with
+///   `keccak256(type(UniswapV3Pool).creationCode)` of this build, which is
+///   reproducible because foundry.toml pins solc.
 /// - The existing factories listed below were deployed with older hashes.
 ///   Run `script/VerifyPoolInitCodeHashLive.s.sol --rpc-url <env>` before
 ///   any V3 periphery deploy against an existing factory.
@@ -42,7 +41,7 @@ contract PoolInitCodeHashTest is Test {
     /// or redeploy the factory from a clean checkout. Whatever you pin,
     /// VerifyPoolInitCodeHashLive against the TARGET rpc is the deciding guard.
     bytes32 internal constant CANONICAL =
-        0x6c575a9a7db007127bc49abbe264c440708ebe4248bc2932900ebf5868e77134;
+        0xee87defc1fe80dba21981f1815bd49928f3ed6138dedcf0fe0ad21aa7fe9d9bd;
 
     function test_poolInitCodeHashMatchesTheCompiledPool() public pure {
         assertEq(PoolAddress.POOL_INIT_CODE_HASH, keccak256(type(UniswapV3Pool).creationCode));
