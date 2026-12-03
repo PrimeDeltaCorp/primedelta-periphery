@@ -30,6 +30,7 @@ contract DclexNFTDescriptorTest is Test {
         DclexNFTDescriptor d = new DclexNFTDescriptor(admin, "https://a/");
         assertTrue(d.hasRole(d.DEFAULT_ADMIN_ROLE(), admin));
         assertFalse(d.hasRole(d.DEFAULT_ADMIN_ROLE(), other));
+        assertFalse(d.hasRole(d.DEFAULT_ADMIN_ROLE(), address(this)));
     }
 
     function test_setBaseURI_onlyAdmin() public {
