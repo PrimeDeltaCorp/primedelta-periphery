@@ -7,43 +7,30 @@ import {
 import {
     INonfungiblePositionManager
 } from "@uniswap/v3-periphery/contracts/interfaces/INonfungiblePositionManager.sol";
+import {AccessControl} from "@openzeppelin/contracts/access/AccessControl.sol";
 import {Strings} from "@openzeppelin/contracts/utils/Strings.sol";
 
-contract DclexNFTDescriptor is INonfungibleTokenPositionDescriptor {
+contract DclexNFTDescriptor is INonfungibleTokenPositionDescriptor, AccessControl {
     using Strings for uint256;
 
-    address public admin;
     string public baseURI;
 
     event BaseURISet(string newBaseURI);
-    event AdminTransferred(address indexed from, address indexed to);
 
-    error DclexNFTDescriptor__NotAdmin();
     error DclexNFTDescriptor__ZeroAdmin();
     error DclexNFTDescriptor__MissingTrailingSlash();
 
     constructor(address _admin, string memory _baseURI) {
         if (_admin == address(0)) revert DclexNFTDescriptor__ZeroAdmin();
         _requireTrailingSlash(_baseURI);
-        admin = _admin;
+        _grantRole(DEFAULT_ADMIN_ROLE, _admin);
         baseURI = _baseURI;
     }
 
-    modifier onlyAdmin() {
-        if (msg.sender != admin) revert DclexNFTDescriptor__NotAdmin();
-        _;
-    }
-
-    function setBaseURI(string calldata newBaseURI) external onlyAdmin {
+    function setBaseURI(string calldata newBaseURI) external onlyRole(DEFAULT_ADMIN_ROLE) {
         _requireTrailingSlash(newBaseURI);
         baseURI = newBaseURI;
         emit BaseURISet(newBaseURI);
-    }
-
-    function transferAdmin(address newAdmin) external onlyAdmin {
-        if (newAdmin == address(0)) revert DclexNFTDescriptor__ZeroAdmin();
-        emit AdminTransferred(admin, newAdmin);
-        admin = newAdmin;
     }
 
     function tokenURI(INonfungiblePositionManager, uint256 tokenId)
