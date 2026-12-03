@@ -5,13 +5,13 @@
   "lib/dclex-blockchain": {
     "branch": {
       "name": "main",
-      "rev": "f3a113eaaf0bc39c2407602da1664306215b9ab5"
+      "rev": "80126049b971d1f7a5a55738f53fca98f72fa2a2"
     }
   },
   "lib/dclex-protocol": {
     "branch": {
       "name": "main",
-      "rev": "edf691a8cf0e8ae5a4a5e7b2a6b758d095e5cd72"
+      "rev": "277f4b47ba9f448ee774fde18789c3616b7873f8"
     }
   },
   "lib/forge-std": {
@@ -26,13 +26,13 @@
   "lib/v3-core": {
     "branch": {
       "name": "0.8",
-      "rev": "2e2c9beb2d0d2c391ceba95ce615dc4f21dae695"
+      "rev": "e71fa8aacf516b7b265214be42300cb7ab091d11"
     }
   },
   "lib/v3-periphery": {
     "branch": {
       "name": "0.8",
-      "rev": "0403e4eef3762801fcf1cde24382258f0eb84845"
+      "rev": "b7f7d3ea22722981b0bc457c01ef99d3716be459"
     }
   }
 }
