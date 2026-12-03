@@ -121,6 +121,51 @@ contract DclexPoolDeployerTest is Test {
         assertTrue(pool.hasRole(pool.DEFAULT_ADMIN_ROLE(), admin));
     }
 
+    function _configWithZeroAt(uint256 i) private view returns (address, address, address) {
+        return (i == 0 ? address(0) : poolAdmin, i == 1 ? address(0) : feeRecipient, i == 2 ? address(0) : seeder);
+    }
+
+    function testConstructorRejectsAZeroRouter() external {
+        vm.expectRevert(DclexPoolDeployer.DclexPoolDeployer__ZeroAddress.selector);
+        new DclexPoolDeployer(DclexRouter(payable(address(0))), poolAdmin, feeRecipient, seeder);
+    }
+
+    function testConstructorRejectsAZeroPoolConfigAddress() external {
+        for (uint256 i = 0; i < 3; ++i) {
+            (address a, address f, address s) = _configWithZeroAt(i);
+            vm.expectRevert(DclexPoolDeployer.DclexPoolDeployer__ZeroAddress.selector);
+            new DclexPoolDeployer(router, a, f, s);
+        }
+    }
+
+    function testSetPoolConfigRejectsAZeroAddress() external {
+        for (uint256 i = 0; i < 3; ++i) {
+            (address a, address f, address s) = _configWithZeroAt(i);
+            vm.expectRevert(DclexPoolDeployer.DclexPoolDeployer__ZeroAddress.selector);
+            poolDeployer.setPoolConfig(a, f, s);
+        }
+        assertEq(poolDeployer.poolAdmin(), poolAdmin);
+        assertEq(poolDeployer.feeRecipient(), feeRecipient);
+        assertEq(poolDeployer.initializer(), seeder);
+    }
+
+    function testConstructorEmitsTheInitialPoolConfig() external {
+        address expected = vm.computeCreateAddress(address(this), vm.getNonce(address(this)));
+        vm.expectEmit(true, true, true, true, expected);
+        emit DclexPoolDeployer.PoolConfigSet(poolAdmin, feeRecipient, seeder);
+        DclexPoolDeployer deployed = new DclexPoolDeployer(router, poolAdmin, feeRecipient, seeder);
+        assertEq(address(deployed), expected);
+    }
+
+    function testSetPoolConfigEmitsTheNewPoolConfig() external {
+        address newAdmin = makeAddr("new_pool_admin");
+        address newRecipient = makeAddr("new_fee_recipient");
+        address newSeeder = makeAddr("new_seeder");
+        vm.expectEmit(true, true, true, true, address(poolDeployer));
+        emit DclexPoolDeployer.PoolConfigSet(newAdmin, newRecipient, newSeeder);
+        poolDeployer.setPoolConfig(newAdmin, newRecipient, newSeeder);
+    }
+
     function testRegistrarCanOnlyAddAPoolForAStockWithout() external {
         address stock = _stock("AAPL");
         address pool = poolDeployer.deployPool(stock);

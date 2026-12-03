@@ -4,6 +4,7 @@ pragma solidity ^0.8.26;
 import {Test} from "forge-std/Test.sol";
 import {DclexNFTDescriptor} from "../src/DclexNFTDescriptor.sol";
 import {INonfungiblePositionManager} from "@uniswap/v3-periphery/contracts/interfaces/INonfungiblePositionManager.sol";
+import {IAccessControl} from "@openzeppelin/contracts/access/IAccessControl.sol";
 
 contract DclexNFTDescriptorTest is Test {
     address admin = address(0xA11CE);
@@ -25,10 +26,18 @@ contract DclexNFTDescriptorTest is Test {
         new DclexNFTDescriptor(address(0), "https://x/");
     }
 
+    function test_constructor_grantsTheAdminRole() public {
+        DclexNFTDescriptor d = new DclexNFTDescriptor(admin, "https://a/");
+        assertTrue(d.hasRole(d.DEFAULT_ADMIN_ROLE(), admin));
+        assertFalse(d.hasRole(d.DEFAULT_ADMIN_ROLE(), other));
+        assertFalse(d.hasRole(d.DEFAULT_ADMIN_ROLE(), address(this)));
+    }
+
     function test_setBaseURI_onlyAdmin() public {
         DclexNFTDescriptor d = new DclexNFTDescriptor(admin, "https://a/");
+        bytes32 role = d.DEFAULT_ADMIN_ROLE();
         vm.prank(other);
-        vm.expectRevert(DclexNFTDescriptor.DclexNFTDescriptor__NotAdmin.selector);
+        vm.expectRevert(abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, other, role));
         d.setBaseURI("https://b/");
 
         vm.prank(admin);
@@ -43,14 +52,16 @@ contract DclexNFTDescriptorTest is Test {
         d.setBaseURI("https://b");
     }
 
-    function test_transferAdmin_rotatesControl() public {
+    function test_adminRoleRotation_movesControl() public {
         DclexNFTDescriptor d = new DclexNFTDescriptor(admin, "https://a/");
-        vm.prank(admin);
-        d.transferAdmin(other);
-        assertEq(d.admin(), other);
+        bytes32 role = d.DEFAULT_ADMIN_ROLE();
+        vm.startPrank(admin);
+        d.grantRole(role, other);
+        d.renounceRole(role, admin);
+        vm.stopPrank();
 
         vm.prank(admin);
-        vm.expectRevert(DclexNFTDescriptor.DclexNFTDescriptor__NotAdmin.selector);
+        vm.expectRevert(abi.encodeWithSelector(IAccessControl.AccessControlUnauthorizedAccount.selector, admin, role));
         d.setBaseURI("https://b/");
 
         vm.prank(other);
