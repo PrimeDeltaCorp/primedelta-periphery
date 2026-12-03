@@ -1,44 +1,38 @@
 {
   "lib/base64": {
-    "tag": {
-      "name": "v1.1.0",
-      "rev": "dcbf852ba545b3d15de0ac0ef88dce934c090c8e"
-    }
+    "rev": "4d85607b18d981acff392d2e99ba654305552a97"
   },
   "lib/dclex-blockchain": {
     "branch": {
       "name": "main",
-      "rev": "971ea05006922f0e299047f9116fc40f6f4fc015"
+      "rev": "80126049b971d1f7a5a55738f53fca98f72fa2a2"
     }
   },
   "lib/dclex-protocol": {
     "branch": {
       "name": "main",
-      "rev": "303f30159191f3ca76957af979432c9ef66871f2"
+      "rev": "277f4b47ba9f448ee774fde18789c3616b7873f8"
     }
   },
   "lib/forge-std": {
-    "rev": "8ba9031ffcbe25aa0d1224d3ca263a995026e477"
+    "rev": "81df7a1a97ab719d65013ab6e6369a58835b882c"
   },
   "lib/openzeppelin-contracts": {
-    "rev": "acd4ff74de833399287ed6b31b4debf6b2b35527"
-  },
-  "lib/pyth-crosschain": {
-    "rev": "5a681d74bca9f54689419f6c636b448a056d6f82"
-  },
-  "lib/pyth-sdk-solidity": {
-    "rev": "c24b3e0173a5715c875ae035c20e063cb900f481"
+    "tag": {
+      "name": "v5.7.0",
+      "rev": "cab19933c33c2ad1d4c7a84864a3601dddfd16f3"
+    }
   },
   "lib/v3-core": {
     "branch": {
       "name": "0.8",
-      "rev": "d3ac52ed5e037b2c9aed1ea7e088953bb84f3a78"
+      "rev": "e71fa8aacf516b7b265214be42300cb7ab091d11"
     }
   },
   "lib/v3-periphery": {
     "branch": {
       "name": "0.8",
-      "rev": "7e2a5fbc64005b58b70932f4126d904de4c2476e"
+      "rev": "b7f7d3ea22722981b0bc457c01ef99d3716be459"
     }
   }
 }
