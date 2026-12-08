@@ -5,7 +5,7 @@
   "lib/dclex-blockchain": {
     "branch": {
       "name": "main",
-      "rev": "80126049b971d1f7a5a55738f53fca98f72fa2a2"
+      "rev": "568ef88b741726101497ad65a767f1ca42a042bd"
     }
   },
   "lib/dclex-protocol": {
