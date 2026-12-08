@@ -11,7 +11,7 @@
   "lib/dclex-protocol": {
     "branch": {
       "name": "main",
-      "rev": "277f4b47ba9f448ee774fde18789c3616b7873f8"
+      "rev": "b4ee92fd6b234cf7b22e9f33543eb3c377c17382"
     }
   },
   "lib/forge-std": {
