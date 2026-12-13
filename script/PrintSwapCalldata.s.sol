@@ -23,7 +23,7 @@ contract PrintSwapCalldata is Script {
 
         bytes32 mh = keccak256(abi.encodePacked(oracle, fid, MOCK_PRICE, EXPO, publishTime));
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(adminKey, MessageHashUtils.toEthSignedMessageHash(mh));
-        bytes memory priceData = abi.encodePacked(fid, MOCK_PRICE, EXPO, publishTime, v, r, s);
+        bytes memory priceData = abi.encodePacked(fid, MOCK_PRICE, EXPO, publishTime, r, s, v);
 
         bytes[] memory arr = new bytes[](1);
         arr[0] = priceData;

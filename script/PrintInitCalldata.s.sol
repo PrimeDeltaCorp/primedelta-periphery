@@ -52,7 +52,7 @@ contract PrintInitCalldata is Script {
             bytes32 messageHash = keccak256(abi.encodePacked(oracle, fid, MOCK_PRICE, EXPO, publishTime));
             bytes32 ethSignedHash = MessageHashUtils.toEthSignedMessageHash(messageHash);
             (uint8 v, bytes32 r, bytes32 s) = vm.sign(adminKey, ethSignedHash);
-            priceUpdateData[i] = abi.encodePacked(fid, MOCK_PRICE, EXPO, publishTime, v, r, s);
+            priceUpdateData[i] = abi.encodePacked(fid, MOCK_PRICE, EXPO, publishTime, r, s, v);
         }
 
         console.log("publishTime:", publishTime);

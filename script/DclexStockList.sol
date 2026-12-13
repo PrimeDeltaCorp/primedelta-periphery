@@ -40,6 +40,6 @@ abstract contract DclexStockList is Script {
         );
         bytes32 ethSignedHash = MessageHashUtils.toEthSignedMessageHash(messageHash);
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(signerKey, ethSignedHash);
-        return abi.encodePacked(feedId, price, expo, publishTime, v, r, s);
+        return abi.encodePacked(feedId, price, expo, publishTime, r, s, v);
     }
 }
