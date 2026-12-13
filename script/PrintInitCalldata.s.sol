@@ -6,6 +6,7 @@ import {Factory} from "dclex-blockchain/contracts/dclex/Factory.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
 import {FIOraclePoolBatchInitializer} from "src/FIOraclePoolBatchInitializer.sol";
+import {DclexPool} from "dclex-protocol/src/DclexPool.sol";
 
 /// @notice Prints freshly-signed initializeAll calldata to be cast-sent
 /// directly. Bypasses forge --broadcast/eth_estimateGas, which evaluate the
@@ -29,9 +30,9 @@ contract PrintInitCalldata is Script {
         Factory factory = Factory(vm.envAddress("DCLEX_FACTORY"));
         address dusdAddr = factory.stablecoins("dUSD");
         uint256 adminKey = vm.envUint("ADMIN_PRIVATE_KEY");
-        address[] memory poolsJson = vm.parseJsonAddressArray(
-            vm.readFile("out/redeploy-fioracle-pools.json"), ".pools"
-        );
+        string memory deployJson = vm.readFile("out/redeploy-fioracle-pools.json");
+        address[] memory poolsJson = vm.parseJsonAddressArray(deployJson, ".pools");
+        address oracle = vm.parseJsonAddress(deployJson, ".fiOracle");
 
         string[44] memory syms = ["AMZN","V","JPM","GE","AI","CPNG","DOW","CAT","MRK","AMGN","KO","MSTR","GS","DIS","WMT","NVDA","IBM","MCD","BA","AXP","TRV","CVX","JNJ","AMC","CSCO","HON","BLK","NKE","INTC","MMM","VZ","NFLX","WBA","UNH","TSLA","COIN","AAPL","GOOG","MSFT","META","CRM","GME","PG","HD"];
 
@@ -42,13 +43,13 @@ contract PrintInitCalldata is Script {
 
         uint64 publishTime = uint64(vm.unixTime() / 1000);
         for (uint256 i = 0; i < 44; i++) {
-            // feedId = keccak256(symbol) — the slot the pool reads and the
-            // backend signs under. NEVER the FI-broker feed-id.
-            bytes32 fid = keccak256(bytes(syms[i]));
+            // feedId = keccak256(stock address) — the slot the pool reads and
+            // the backend signs under. NEVER the FI-broker feed-id.
+            bytes32 fid = keccak256(abi.encodePacked(address(DclexPool(poolsJson[i]).stockToken())));
             pools[i] = poolsJson[i];
             symbols[i] = syms[i];
             feedIds[i] = fid;
-            bytes32 messageHash = keccak256(abi.encodePacked(fid, MOCK_PRICE, EXPO, publishTime));
+            bytes32 messageHash = keccak256(abi.encodePacked(oracle, fid, MOCK_PRICE, EXPO, publishTime));
             bytes32 ethSignedHash = MessageHashUtils.toEthSignedMessageHash(messageHash);
             (uint8 v, bytes32 r, bytes32 s) = vm.sign(adminKey, ethSignedHash);
             priceUpdateData[i] = abi.encodePacked(fid, MOCK_PRICE, EXPO, publishTime, v, r, s);
