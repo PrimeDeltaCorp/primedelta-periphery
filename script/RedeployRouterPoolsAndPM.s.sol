@@ -122,7 +122,7 @@ contract RedeployRouterPoolsAndPM is Script {
         uint64 publishTime
     ) internal view returns (bytes memory) {
         bytes32 messageHash = keccak256(
-            abi.encodePacked(block.chainid, oracle, feedId, price, expo, publishTime)
+            abi.encodePacked(oracle, feedId, price, expo, publishTime)
         );
         bytes32 ethSignedHash = MessageHashUtils.toEthSignedMessageHash(messageHash);
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(signerKey, ethSignedHash);
