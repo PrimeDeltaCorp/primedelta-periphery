@@ -4,7 +4,7 @@ pragma solidity ^0.8.26;
 import {Script, console} from "forge-std/Script.sol";
 import {Factory} from "dclex-blockchain/contracts/dclex/Factory.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
-import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
+import {FIOraclePriceBlob} from "./FIOraclePriceBlob.sol";
 import {FIOraclePoolBatchInitializer} from "src/FIOraclePoolBatchInitializer.sol";
 import {DclexPool} from "dclex-protocol/src/DclexPool.sol";
 
@@ -49,10 +49,7 @@ contract PrintInitCalldata is Script {
             pools[i] = poolsJson[i];
             symbols[i] = syms[i];
             feedIds[i] = fid;
-            bytes32 messageHash = keccak256(abi.encodePacked(oracle, fid, MOCK_PRICE, EXPO, publishTime));
-            bytes32 ethSignedHash = MessageHashUtils.toEthSignedMessageHash(messageHash);
-            (uint8 v, bytes32 r, bytes32 s) = vm.sign(adminKey, ethSignedHash);
-            priceUpdateData[i] = abi.encodePacked(fid, MOCK_PRICE, EXPO, publishTime, r, s, v);
+            priceUpdateData[i] = FIOraclePriceBlob.sign(adminKey, oracle, fid, MOCK_PRICE, EXPO, publishTime);
         }
 
         console.log("publishTime:", publishTime);

@@ -3,7 +3,7 @@ pragma solidity ^0.8.26;
 
 import {Script, console} from "forge-std/Script.sol";
 import {Factory} from "dclex-blockchain/contracts/dclex/Factory.sol";
-import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
+import {FIOraclePriceBlob} from "./FIOraclePriceBlob.sol";
 
 /// @notice Smoke-test helper: prints buyExactInput calldata for a small AMZN
 /// buy, with a fresh price signed under keccak256(AMZN stock address) (the
@@ -21,12 +21,8 @@ contract PrintSwapCalldata is Script {
         address oracle = vm.parseJsonAddress(vm.readFile("out/redeploy-fioracle-pools.json"), ".fiOracle");
         bytes32 fid = keccak256(abi.encodePacked(amzn));
 
-        bytes32 mh = keccak256(abi.encodePacked(oracle, fid, MOCK_PRICE, EXPO, publishTime));
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(adminKey, MessageHashUtils.toEthSignedMessageHash(mh));
-        bytes memory priceData = abi.encodePacked(fid, MOCK_PRICE, EXPO, publishTime, r, s, v);
-
         bytes[] memory arr = new bytes[](1);
-        arr[0] = priceData;
+        arr[0] = FIOraclePriceBlob.sign(adminKey, oracle, fid, MOCK_PRICE, EXPO, publishTime);
 
         // buyExactInput(token, exactInputAmount=10 dUSD, minOut=0, deadline, priceUpdateData)
         bytes memory cd = abi.encodeWithSignature(
