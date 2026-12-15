@@ -11,7 +11,7 @@ import {DclexPositionManager} from "src/DclexPositionManager.sol";
 import {FIOraclePoolBatchInitializer} from "src/FIOraclePoolBatchInitializer.sol";
 import {DclexPoolDeployer} from "src/DclexPoolDeployer.sol";
 import {MASTER_ADMIN_ROLE} from "dclex-blockchain/contracts/libs/Model.sol";
-import {MessageHashUtils} from "@openzeppelin/contracts/utils/cryptography/MessageHashUtils.sol";
+import {FIOraclePriceBlob} from "./FIOraclePriceBlob.sol";
 import {PoolAddress} from "@uniswap/v3-periphery/contracts/libraries/PoolAddress.sol";
 import {UniswapV3Pool} from "@uniswap/v3-core/contracts/UniswapV3Pool.sol";
 
@@ -111,22 +111,6 @@ contract RedeployRouterPoolsAndPM is Script {
         stocks[41] = StockInfo("GME");
         stocks[42] = StockInfo("PG");
         stocks[43] = StockInfo("HD");
-    }
-
-    function _signedPriceData(
-        uint256 signerKey,
-        address oracle,
-        bytes32 feedId,
-        int64 price,
-        int32 expo,
-        uint64 publishTime
-    ) internal view returns (bytes memory) {
-        bytes32 messageHash = keccak256(
-            abi.encodePacked(block.chainid, oracle, feedId, price, expo, publishTime)
-        );
-        bytes32 ethSignedHash = MessageHashUtils.toEthSignedMessageHash(messageHash);
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(signerKey, ethSignedHash);
-        return abi.encodePacked(feedId, price, expo, publishTime, v, r, s);
     }
 
     function _loadEnv() internal view returns (EnvCfg memory cfg) {
@@ -344,7 +328,7 @@ contract RedeployRouterPoolsAndPM is Script {
         string[] memory stockSymbols   = new string[](stocks.length);
         for (uint256 i = 0; i < stocks.length; i++) {
             bytes32 feedId = keccak256(abi.encodePacked(factory.stocks(stocks[i].symbol)));
-            priceUpdateData[i] = _signedPriceData(
+            priceUpdateData[i] = FIOraclePriceBlob.sign(
                 adminKey, address(ph.fiOracle), feedId, MOCK_PRICE, EXPO, publishTime
             );
             stockSymbols[i] = stocks[i].symbol;
